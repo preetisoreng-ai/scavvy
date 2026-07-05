@@ -1,0 +1,2187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scavvy — Turn the park into a race</title>
+    <meta
+      name="description"
+      content="Scavvy turns any park into a live treasure hunt. Scan one QR code, race to snap ten photo missions, climb the live leaderboard, and regroup when a winner is crowned."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scavvy — Turn the park into a live scavenger hunt" />
+    <meta
+      property="og:description"
+      content="Scan one QR code, race to snap ten photo missions, climb the live leaderboard, and regroup when a winner is crowned."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Scavvy — Turn the park into a live scavenger hunt" />
+    <meta
+      name="twitter:description"
+      content="Scan one QR code, race to snap ten photo missions, climb the live leaderboard, and regroup when a winner is crowned."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Playfair+Display:ital,wght@0,700;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Supabase client + your secret-vault config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <style>
+      :root {
+        --ink: #151515;
+        --page: #d6d4e6;
+        --muted: #565661;
+        --line: #151515;
+        --green: #2fd16a;
+        --green-s: #d9f7e4;
+        --lav: #c7baf6;
+        --lav-s: #ece6fd;
+        --lime: #cbf285;
+        --lime-s: #edf9cc;
+        --pink: #f9a6cb;
+        --pink-s: #fce2ef;
+        --yellow: #fbe04a;
+        --sans: "Poppins", system-ui, "Segoe UI", Arial, sans-serif;
+        --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        background: var(--page);
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(21, 21, 21, 0.18);
+        border-radius: 20px;
+      }
+      .no-sb::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+      .no-sb {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -60px;
+        z-index: 100;
+        background: var(--ink);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: top 0.15s ease;
+      }
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      .serif {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 500;
+      }
+      .w4 {
+        font-weight: 400;
+      }
+      .w5 {
+        font-weight: 500;
+      }
+      .w6 {
+        font-weight: 600;
+      }
+      .w7 {
+        font-weight: 700;
+      }
+      .w8 {
+        font-weight: 800;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .tight {
+        letter-spacing: -0.02em;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fff;
+        white-space: nowrap;
+      }
+      .arrow {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border: 1.5px solid var(--line);
+        border-radius: 50%;
+        font-size: 16px;
+        background: #fff;
+      }
+      .btn-ink {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 16px;
+        padding: 15px 22px;
+        font-weight: 700;
+        font-size: 17px;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+        box-shadow: 0 6px 0 0 rgba(21, 21, 21, 0.28);
+      }
+      .btn-ink:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 0 0 rgba(21, 21, 21, 0.28);
+      }
+      .btn-ink:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 0 rgba(21, 21, 21, 0.28);
+      }
+      .btn-line {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #fff;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 13px 18px;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .pressable {
+        transition: transform 0.1s;
+      }
+      .pressable:active {
+        transform: translateY(2px) scale(0.99);
+      }
+      .card {
+        background: #fff;
+        border-radius: 26px;
+      }
+      .shadow {
+        box-shadow: 0 22px 50px -26px rgba(21, 21, 21, 0.35);
+      }
+      .full {
+        width: 100%;
+      }
+
+      /* ===== marketing landing ===== */
+      .wrap {
+        max-width: 1160px;
+        margin: 0 auto;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 34px;
+        padding: 30px 16px;
+        position: relative;
+        z-index: 1;
+      }
+      @media (min-width: 1040px) {
+        .wrap {
+          flex-direction: row;
+          gap: 56px;
+          padding: 48px 24px;
+        }
+      }
+      .pitch {
+        display: block;
+        width: 100%;
+        max-width: 560px;
+        text-align: center;
+      }
+      @media (min-width: 1040px) {
+        .pitch {
+          flex: 1;
+          text-align: left;
+        }
+      }
+      /* center the pitch's own inline blocks when stacked on mobile */
+      .pitch .nav,
+      .pitch .hashrow {
+        justify-content: center;
+      }
+      .pitch .sub,
+      .pitch .note {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      @media (min-width: 1040px) {
+        .pitch .nav,
+        .pitch .hashrow {
+          justify-content: flex-start;
+        }
+        .pitch .sub,
+        .pitch .note {
+          margin-left: 0;
+        }
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        font-size: 22px;
+      }
+      .navpills {
+        margin-left: 14px;
+        display: flex;
+        gap: 6px;
+      }
+      .h1 {
+        font-size: clamp(38px, 11vw, 56px);
+        line-height: 0.98;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-top: 14px;
+      }
+      .h1 .serif {
+        font-size: clamp(37px, 10.6vw, 54px);
+        font-weight: 600;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 16px;
+        font-weight: 500;
+        max-width: 400px;
+        margin-top: 16px;
+        line-height: 1.5;
+      }
+      .cards3 {
+        display: grid;
+        grid-template-columns: 1.08fr 1fr;
+        grid-auto-rows: 1fr;
+        gap: 14px;
+        margin-top: 26px;
+      }
+      .ccard {
+        position: relative;
+        border-radius: 26px;
+        padding: 18px;
+        overflow: hidden;
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease;
+      }
+      .ccard:hover {
+        transform: translateY(-7px) rotate(-1deg);
+      }
+      .ccard .big-title {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin-top: auto;
+      }
+      .ccard .big-title .serif {
+        font-size: 22px;
+        font-weight: 600;
+        display: block;
+      }
+      .ccard .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .span2 {
+        grid-row: span 2;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-top: 22px;
+        max-width: 420px;
+        line-height: 1.5;
+      }
+      .hashrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .htag {
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-weight: 700;
+        font-size: 13px;
+        transition: transform 0.18s ease;
+      }
+      .htag:hover {
+        transform: translateY(-4px) rotate(-2deg) scale(1.06);
+      }
+      .tilt-l {
+        transform: rotate(-2.5deg);
+      }
+      .tilt-r {
+        transform: rotate(2.5deg);
+      }
+
+      /* phone */
+      .phone {
+        width: 100%;
+        max-width: 392px;
+        flex: 0 0 auto;
+      }
+      .phone-body {
+        border: 11px solid var(--ink);
+        background: var(--ink);
+        border-radius: 44px;
+        position: relative;
+      }
+      .notch {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 22px;
+        background: var(--ink);
+        border-radius: 0 0 16px 16px;
+        z-index: 40;
+      }
+      .screen {
+        position: relative;
+        height: 720px;
+        max-height: 80vh;
+        overflow: hidden;
+        border-radius: 33px;
+        background: #fff;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 20px 0;
+      }
+
+      input.name {
+        width: 100%;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--ink);
+        outline: none;
+        font-family: inherit;
+      }
+      input.name:focus {
+        box-shadow: 0 0 0 3px var(--ink);
+      }
+      /* keyboard focus visibility for all interactive controls */
+      a:focus-visible,
+      button:focus-visible,
+      [data-act]:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      /* ===== FULL-PAGE APP ===== */
+      #appRoot {
+        display: none;
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+      }
+      .app-nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 22px;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(10px);
+        border-bottom: 1.5px solid rgba(21, 21, 21, 0.08);
+      }
+      .app-wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 26px 20px 90px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      @media (min-width: 860px) {
+        .grid2 {
+          grid-template-columns: 1.25fr 0.9fr;
+          gap: 24px;
+          align-items: start;
+        }
+      }
+      .panel {
+        background: #fff;
+        border: 1.5px solid var(--line);
+        border-radius: 26px;
+        padding: 22px;
+      }
+      .h-page {
+        font-size: 40px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .h-page .serif {
+        font-size: 42px;
+        font-weight: 600;
+      }
+      @media (min-width: 860px) {
+        .h-page {
+          font-size: 52px;
+        }
+        .h-page .serif {
+          font-size: 54px;
+        }
+      }
+      .avgrid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+      }
+      @media (min-width: 520px) {
+        .avgrid {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+      .avbtn {
+        aspect-ratio: 1;
+        border-radius: 16px;
+        font-size: 26px;
+        display: grid;
+        place-items: center;
+        border: 1.5px solid rgba(21, 21, 21, 0.14);
+        background: #fff;
+        transition: transform 0.12s;
+      }
+      .avbtn:hover {
+        transform: translateY(-3px);
+      }
+      .colorchips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        border: 1.5px solid var(--line);
+        cursor: pointer;
+        transition: transform 0.12s;
+      }
+      .chip:hover {
+        transform: translateY(-3px);
+      }
+      .task-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      @media (min-width: 640px) {
+        .task-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .tcard {
+        position: relative;
+        border: 1.5px solid var(--ink);
+        border-radius: 22px;
+        padding: 16px;
+        overflow: hidden;
+      }
+      .lb-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: 18px;
+        padding: 13px 15px;
+        margin-bottom: 9px;
+        border: 1.5px solid rgba(21, 21, 21, 0.12);
+        background: #fff;
+      }
+      .sticky-side {
+        position: sticky;
+        top: 86px;
+      }
+
+      /* animations */
+      @keyframes floaty {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-9px);
+        }
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.04);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      @keyframes slideup {
+        0% {
+          transform: translateY(16px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes spinslow {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(-7deg);
+        }
+        50% {
+          transform: rotate(7deg);
+        }
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-2deg);
+        }
+        50% {
+          transform: translateY(-14px) rotate(2deg);
+        }
+      }
+      @keyframes bob2 {
+        0%,
+        100% {
+          transform: translateY(0) rotate(3deg);
+        }
+        50% {
+          transform: translateY(-11px) rotate(-3deg);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.5);
+          opacity: 0.55;
+        }
+      }
+      @keyframes drift {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        33% {
+          transform: translate(10px, -8px);
+        }
+        66% {
+          transform: translate(-8px, 6px);
+        }
+      }
+      @keyframes popin {
+        0% {
+          transform: scale(0.7) rotate(-6deg);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.05) rotate(1.5deg);
+        }
+        100% {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+      }
+      @keyframes tada {
+        0% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(0.92) rotate(-6deg);
+        }
+        30% {
+          transform: scale(1.12) rotate(6deg);
+        }
+        45% {
+          transform: scale(1.08) rotate(-5deg);
+        }
+        60% {
+          transform: scale(1.06) rotate(4deg);
+        }
+        75% {
+          transform: scale(1.03) rotate(-2deg);
+        }
+        100% {
+          transform: scale(1) rotate(0);
+        }
+      }
+      .floaty {
+        animation: floaty 4.5s ease-in-out infinite;
+      }
+      .pop {
+        animation: pop 0.32s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+      }
+      .slideup {
+        animation: slideup 0.4s ease both;
+      }
+      .spin-slow {
+        animation: spinslow 22s linear infinite;
+        transform-origin: center;
+      }
+      .wiggle {
+        display: inline-block;
+        animation: wiggle 1.6s ease-in-out infinite;
+      }
+      .bob {
+        animation: bob 4s ease-in-out infinite;
+      }
+      .bob2 {
+        animation: bob2 5s ease-in-out infinite;
+      }
+      .pulse {
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+      .drift {
+        animation: drift 9s ease-in-out infinite;
+      }
+      .popin {
+        animation: popin 0.42s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+      }
+      .tada:active {
+        animation: tada 0.6s ease;
+      }
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid rgba(21, 21, 21, 0.25);
+        border-top-color: var(--ink);
+        animation: spin 0.7s linear infinite;
+        display: inline-block;
+      }
+      .blob {
+        position: absolute;
+        pointer-events: none;
+      }
+      .dot {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <!-- playful floating backdrop (shared by both modes) -->
+    <div
+      aria-hidden="true"
+      style="position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0"
+    >
+      <span
+        class="dot drift"
+        style="
+          width: 120px;
+          height: 120px;
+          background: var(--lime);
+          left: 5%;
+          top: 12%;
+          opacity: 0.5;
+        "
+      ></span>
+      <span
+        class="dot drift"
+        style="
+          width: 70px;
+          height: 70px;
+          background: var(--pink);
+          left: 42%;
+          top: 6%;
+          opacity: 0.45;
+          animation-delay: -3s;
+        "
+      ></span>
+      <span
+        class="dot drift"
+        style="
+          width: 150px;
+          height: 150px;
+          background: var(--lav);
+          right: 6%;
+          top: 22%;
+          opacity: 0.45;
+          animation-delay: -1.5s;
+        "
+      ></span>
+      <span
+        class="dot pulse"
+        style="width: 16px; height: 16px; background: var(--yellow); left: 30%; top: 40%"
+      ></span>
+      <span
+        class="dot pulse"
+        style="
+          width: 12px;
+          height: 12px;
+          background: var(--green);
+          right: 28%;
+          top: 14%;
+          animation-delay: -0.8s;
+        "
+      ></span>
+      <span
+        class="dot drift"
+        style="
+          width: 90px;
+          height: 90px;
+          background: var(--yellow);
+          left: 8%;
+          bottom: 10%;
+          opacity: 0.45;
+          animation-delay: -4s;
+        "
+      ></span>
+      <span
+        class="dot drift"
+        style="
+          width: 110px;
+          height: 110px;
+          background: var(--green);
+          right: 10%;
+          bottom: 8%;
+          opacity: 0.4;
+          animation-delay: -2.5s;
+        "
+      ></span>
+    </div>
+
+    <!-- ===================== MODE 1: MARKETING LANDING ===================== -->
+    <div id="site">
+      <main id="main-content" class="wrap">
+        <div class="pitch">
+          <nav class="nav" aria-label="Primary">
+            <div class="brand"><span id="brandstar"></span> Scavvy</div>
+            <div class="navpills">
+              <a
+                href="#how-it-works"
+                class="pill pressable"
+                style="background: var(--ink); color: #fff; border-color: var(--ink)"
+                >How it works</a
+              >
+            </div>
+          </nav>
+          <div style="position: relative; margin-top: 26px">
+            <div id="badge" class="drift" style="position: absolute; right: -6px; top: -14px"></div>
+            <h1 class="h1">
+              <span id="aster"></span> Turn the park<br /><span class="serif">into a race.</span>
+            </h1>
+            <div id="squig" style="margin-top: 6px; opacity: 0.9"></div>
+            <p class="sub">
+              Everyone scans one QR code, scatters across the park, and races to finish ten photo
+              missions. The leaderboard updates live — first one done pings everyone to regroup.
+            </p>
+          </div>
+          <div class="cards3" id="how-it-works">
+            <div class="ccard span2 shadow" style="background: var(--green)">
+              <div class="top"><span class="pill">step 01</span><span class="arrow">↗</span></div>
+              <div id="puff1" class="blob bob" style="right: -20px; bottom: 8px"></div>
+              <div class="big-title">Scan &amp;<span class="serif">Scatter</span></div>
+            </div>
+            <div class="ccard shadow" style="background: var(--lav)">
+              <div class="top"><span class="pill">step 02</span><span class="arrow">↗</span></div>
+              <div id="flow1" class="blob bob2" style="right: -14px; bottom: -6px"></div>
+              <div class="big-title">Snap &amp;<span class="serif">Score</span></div>
+            </div>
+            <div class="ccard shadow" style="background: var(--lime)">
+              <div class="top"><span class="pill">step 03</span><span class="arrow">↗</span></div>
+              <div id="flow2" class="blob bob" style="right: -14px; bottom: -8px"></div>
+              <div class="big-title">Finish &amp;<span class="serif">Regroup</span></div>
+            </div>
+          </div>
+          <div class="hashrow">
+            <span class="htag tilt-l" style="background: var(--pink)">#FindSomethingRed</span>
+            <span class="htag tilt-r" style="background: var(--lav)">#SelfieWithAHat</span>
+            <span class="htag tilt-l" style="background: var(--lime)">#BlueFlower</span>
+            <span class="htag tilt-r" style="background: var(--yellow)">#RaceBackToBase</span>
+          </div>
+          <p class="note">
+            👉 Interactive prototype — opponents &amp; the “someone finished” alert are simulated
+            locally. Wire it to a backend for real multiplayer.
+          </p>
+        </div>
+
+        <div class="phone floaty">
+          <div class="phone-body shadow">
+            <div class="notch"></div>
+            <div class="screen"><div id="app" class="col"></div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===================== MODE 2: FULL-PAGE APP ===================== -->
+    <div id="appRoot" role="main" aria-label="Scavvy game"><div id="appview"></div></div>
+
+    <!-- ===================== GALLERY OVERLAY ===================== -->
+    <div id="galleryOverlay" style="display: none"></div>
+
+    <script>
+      /* ============================ DECOR HELPERS ============================ */
+      function starMark(size, color) {
+        color = color || "#151515";
+        return (
+          '<svg width="' +
+          size +
+          '" height="' +
+          size +
+          '" viewBox="0 0 51 49" style="display:block">' +
+          '<path fill="' +
+          color +
+          '" stroke="' +
+          color +
+          '" stroke-width="7" stroke-linejoin="round" ' +
+          'd="M25.5 4 l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7-13.2-6.9-13.2 6.9 2.5-14.7L4.1 19.5 18.9 17.4z"/></svg>'
+        );
+      }
+      function aster(size, circle, bg) {
+        var c = circle || 34,
+          s = size || 20;
+        bg = bg || "var(--green)";
+        return (
+          '<span style="display:inline-grid;place-items:center;width:' +
+          c +
+          "px;height:" +
+          c +
+          "px;border-radius:50%;" +
+          "background:" +
+          bg +
+          ';vertical-align:-6px"><span style="font-size:' +
+          s +
+          'px;font-weight:900;color:#151515;line-height:0">✳</span></span>'
+        );
+      }
+      function flower(color, size) {
+        var s = size || 96;
+        return (
+          '<svg width="' +
+          s +
+          '" height="' +
+          s +
+          '" viewBox="-50 -50 100 100" style="display:block"><g fill="' +
+          color +
+          '">' +
+          '<rect x="-14" y="-49" width="28" height="62" rx="14" transform="rotate(0)"/>' +
+          '<rect x="-14" y="-49" width="28" height="62" rx="14" transform="rotate(60)"/>' +
+          '<rect x="-14" y="-49" width="28" height="62" rx="14" transform="rotate(120)"/></g></svg>'
+        );
+      }
+      function puff(color, size) {
+        var s = size || 120;
+        return (
+          '<div style="width:' +
+          s +
+          "px;height:" +
+          s * 0.82 +
+          "px;background:" +
+          color +
+          ';border-radius:52% 48% 58% 42% / 58% 44% 56% 42%"></div>'
+        );
+      }
+      function squiggle(color, w) {
+        w = w || 300;
+        return (
+          '<svg width="' +
+          w +
+          '" height="34" viewBox="0 0 300 34" fill="none"><path d="M3 18 C 55 -4, 95 34, 150 17 S 250 -2, 297 18" stroke="' +
+          color +
+          '" stroke-width="3.5" stroke-linecap="round"/></svg>'
+        );
+      }
+      function badge() {
+        return (
+          '<div style="position:relative;width:112px;height:112px">' +
+          '<svg class="spin-slow" width="112" height="112" viewBox="0 0 120 120">' +
+          '<defs><path id="cp" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>' +
+          '<circle cx="60" cy="60" r="54" fill="var(--lav)"/>' +
+          '<text font-family="Poppins,sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.5" fill="#151515">' +
+          '<textPath href="#cp" startOffset="0">SCAVVY • PARK TREASURE HUNT • </textPath></text></svg>' +
+          '<div style="position:absolute;inset:0;display:grid;place-items:center"><span style="font-size:26px;font-weight:900">✳</span></div></div>'
+        );
+      }
+
+      /* ============================ DATA ============================ */
+      var JOIN_URL = "scavvy.game/join",
+        JOIN_CODE = "PARK-7F3K";
+      var TASK_POOL = [
+        {
+          e: "🔴",
+          t: "Snap something",
+          s: "Red",
+          d: "A berry, a bold jacket, a fire hydrant — go loud.",
+          p: 100,
+        },
+        { e: "🌸", t: "Find a blue", s: "Flower", d: "Frame it like a magazine cover.", p: 120 },
+        {
+          e: "🎩",
+          t: "Selfie with a",
+          s: "Hat-wearer",
+          d: "Find a stranger in a hat. Ask nicely!",
+          p: 150,
+        },
+        {
+          e: "🐕",
+          t: "Photograph a",
+          s: "Dog mid-boop",
+          d: "Bonus points for a wagging tail.",
+          p: 130,
+        },
+        { e: "🌳", t: "Hug the widest", s: "Tree", d: "Arms all the way around — or try.", p: 90 },
+        { e: "🪨", t: "Build a 3-stone", s: "Tower", d: "Balance it. No glue allowed.", p: 110 },
+        {
+          e: "☕",
+          t: "Catch someone with a",
+          s: "Cup",
+          d: "Takeaway coffee counts double.",
+          p: 80,
+        },
+        {
+          e: "🦆",
+          t: "Get a duck",
+          s: "In frame",
+          d: "A pigeon is an acceptable understudy.",
+          p: 100,
+        },
+        {
+          e: "🍦",
+          t: "Spot fake",
+          s: "Ice cream",
+          d: "Something that just LOOKS like a scoop.",
+          p: 90,
+        },
+        { e: "🧦", t: "Find mismatched", s: "Socks", d: "Yours absolutely count.", p: 70 },
+        {
+          e: "🫀",
+          t: "Photograph a",
+          s: "Heart shape",
+          d: "Leaves, clouds, a puddle — anything.",
+          p: 120,
+        },
+        {
+          e: "🕶️",
+          t: "Borrow some",
+          s: "Sunglasses",
+          d: "Selfie in shades that aren't yours.",
+          p: 140,
+        },
+        { e: "🌈", t: "Line up 3", s: "Colours", d: "Three different colours, one shot.", p: 110 },
+        { e: "🐜", t: "Macro the tiniest", s: "Creature", d: "Get close. Get weird.", p: 130 },
+        { e: "🎸", t: "Find or be a", s: "Performer", d: "Street music or your own solo.", p: 150 },
+        { e: "🍂", t: "A leaf bigger than your", s: "Palm", d: "Hold it up for scale.", p: 80 },
+        {
+          e: "💦",
+          t: "Make a wish at a",
+          s: "Fountain",
+          d: "On camera. Wishes must be verbal.",
+          p: 100,
+        },
+        { e: "🧢", t: "High-five a", s: "Cap-wearer", d: "Capture the moment of contact.", p: 130 },
+        {
+          e: "🎨",
+          t: "Find some",
+          s: "Street art",
+          d: "Graffiti, mural, chalk — all fair game.",
+          p: 110,
+        },
+        { e: "🐾", t: "Follow animal", s: "Footprints", d: "Track them for 10 steps.", p: 90 },
+        { e: "🪁", t: "Snap something", s: "Flying", d: "Kite, bird, drone, frisbee.", p: 100 },
+        {
+          e: "🤝",
+          t: "Team selfie with a",
+          s: "Stranger",
+          d: "Someone you met 30 seconds ago.",
+          p: 160,
+        },
+        {
+          e: "🌞",
+          t: "Shadow-puppet your",
+          s: "Pose",
+          d: "Your silliest shadow, captured.",
+          p: 80,
+        },
+        { e: "🔵", t: "Five blue things,", s: "One photo", d: "Count them. We will too.", p: 120 },
+        { e: "🐈", t: "Slow-blink at a", s: "Cat", d: "Spot a cat, give the trust blink.", p: 140 },
+        { e: "🌼", t: "Make a tiny flower", s: "Crown", d: "Wear it. Own it.", p: 110 },
+        {
+          e: "🎯",
+          t: "Find a circle in a",
+          s: "Circle",
+          d: "A target shape hiding in plain sight.",
+          p: 90,
+        },
+        {
+          e: "🥨",
+          t: "A snack you'd",
+          s: "Share",
+          d: "Photograph a snack. Sharing optional.",
+          p: 70,
+        },
+        {
+          e: "🏀",
+          t: "Recreate a",
+          s: "Sports pose",
+          d: "Copy an athlete you spot or imagine.",
+          p: 100,
+        },
+        {
+          e: "🎪",
+          t: "Strike a",
+          s: "Circus pose",
+          d: "Use a park structure as your big top.",
+          p: 110,
+        },
+        {
+          e: "🧃",
+          t: "Cheers a stranger's",
+          s: "Drink",
+          d: "Consent required. Clink encouraged.",
+          p: 120,
+        },
+        { e: "🌻", t: "Find the tallest", s: "Plant", d: "The biggest one you can reach.", p: 80 },
+        {
+          e: "🐦",
+          t: "Mimic a bird, get a",
+          s: "Witness",
+          d: "Someone must film the impression.",
+          p: 130,
+        },
+        {
+          e: "🎈",
+          t: "Find something round &",
+          s: "Bright",
+          d: "Balloon energy, real or not.",
+          p: 90,
+        },
+        {
+          e: "📚",
+          t: "Pose on a storied",
+          s: "Bench",
+          d: "Find a bench with character. Sit. Smoulder.",
+          p: 80,
+        },
+      ];
+      var BOT_NAMES = [
+        { n: "Maya", a: "🦊" },
+        { n: "Diego", a: "🐼" },
+        { n: "Priya", a: "🦉" },
+        { n: "Sam", a: "🐢" },
+      ];
+      var AVATARS = ["🐙", "🦄", "🐸", "🦖", "🐝", "🦩", "🐧", "🦊", "🐨", "🦁", "🐵", "🐳"];
+      var TEAM_COLORS = [
+        { n: "Green", v: "var(--green)" },
+        { n: "Lav", v: "var(--lav)" },
+        { n: "Lime", v: "var(--lime)" },
+        { n: "Pink", v: "var(--pink)" },
+        { n: "Yellow", v: "var(--yellow)" },
+      ];
+      var CARD_TONES = [
+        { bg: "var(--green-s)", tag: "var(--green)" },
+        { bg: "var(--lav-s)", tag: "var(--lav)" },
+        { bg: "var(--lime-s)", tag: "var(--lime)" },
+        { bg: "var(--pink-s)", tag: "var(--pink)" },
+      ];
+
+      /* ============================ STATE / HELPERS ============================ */
+      var S = {
+        me: { name: "You", avatar: AVATARS[0], color: "var(--green)" },
+        appScreen: "home",
+        result: null,
+      };
+      var G = null,
+        timers = [];
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      function sample(arr, n) {
+        var c = arr.slice(),
+          o = [];
+        while (o.length < n && c.length)
+          o.push(c.splice(Math.floor(Math.random() * c.length), 1)[0]);
+        return o;
+      }
+      function qr(d, size) {
+        return (
+          "https://api.qrserver.com/v1/create-qr-code/?size=" +
+          size +
+          "x" +
+          size +
+          "&margin=1&qzone=1&color=151515&bgcolor=FFFFFF&data=" +
+          encodeURIComponent(d)
+        );
+      }
+      function clearTimers() {
+        timers.forEach(function (t) {
+          clearInterval(t);
+        });
+        timers = [];
+      }
+      var app = document.getElementById("app");
+      var appRoot = document.getElementById("appRoot");
+      var appview = document.getElementById("appview");
+
+      /* ============================ SUPABASE (secret-vault config) ============================ */
+      var CFG = window.SCAVVY_CONFIG || {};
+      var SB = null,
+        SB_ON = false;
+      (function initSB() {
+        try {
+          if (
+            CFG.SUPABASE_URL &&
+            CFG.SUPABASE_ANON_KEY &&
+            window.supabase &&
+            window.supabase.createClient
+          ) {
+            SB = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+            SB_ON = true;
+          }
+        } catch (e) {
+          SB = null;
+          SB_ON = false;
+        }
+      })();
+      var ROOM = CFG.ROOM || "PARK-7F3K";
+      var BUCKET = CFG.BUCKET || "photos";
+      var TABLE = CFG.TABLE || "captures";
+
+      /* every collected photo lives here (browser). Supabase adds everyone else's. */
+      var CAPTURES = [];
+
+      /* upload one photo to Supabase Storage + insert a row. Falls back gracefully. */
+      function sbUploadCapture(file, cap) {
+        return new Promise(function (resolve) {
+          if (!SB_ON) {
+            resolve(null);
+            return;
+          }
+          var ext = (file.name && file.name.split(".").pop()) || "jpg";
+          var path =
+            ROOM + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "." + ext;
+          SB.storage
+            .from(BUCKET)
+            .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false })
+            .then(function (res) {
+              if (res.error) throw res.error;
+              var pub = SB.storage.from(BUCKET).getPublicUrl(path);
+              var url = pub && pub.data && pub.data.publicUrl;
+              return SB.from(TABLE)
+                .insert({
+                  room: ROOM,
+                  player: cap.player,
+                  avatar: cap.avatar,
+                  task: cap.task,
+                  points: cap.points,
+                  image_url: url,
+                })
+                .then(function () {
+                  resolve(url);
+                });
+            })
+            .catch(function (err) {
+              console.warn("Supabase upload failed, keeping local copy:", err && err.message);
+              resolve(null);
+            });
+        });
+      }
+      /* pull everyone's captures for this room */
+      function sbFetchGallery() {
+        return new Promise(function (resolve) {
+          if (!SB_ON) {
+            resolve([]);
+            return;
+          }
+          SB.from(TABLE)
+            .select("*")
+            .eq("room", ROOM)
+            .order("created_at", { ascending: false })
+            .limit(200)
+            .then(function (res) {
+              if (res.error) {
+                resolve([]);
+                return;
+              }
+              resolve(
+                (res.data || []).map(function (r) {
+                  return {
+                    id: r.id,
+                    player: r.player,
+                    avatar: r.avatar || "📸",
+                    task: r.task,
+                    points: r.points,
+                    image: r.image_url,
+                    time: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
+                    remote: true,
+                  };
+                })
+              );
+            })
+            .catch(function () {
+              resolve([]);
+            });
+        });
+      }
+
+      /* ============================ MARKETING PHONE (landing only) ============================ */
+      function renderPhoneLanding() {
+        app.className = "col";
+        app.style.background = "#fff";
+        app.innerHTML =
+          '<div class="topbar">' +
+          '<div style="display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px">' +
+          starMark(24) +
+          " Scavvy</div>" +
+          '<div style="display:flex;flex-direction:column;gap:4px">' +
+          '<span style="width:20px;height:2.5px;background:var(--ink);border-radius:2px"></span>' +
+          '<span style="width:20px;height:2.5px;background:var(--ink);border-radius:2px"></span>' +
+          '<span style="width:13px;height:2.5px;background:var(--ink);border-radius:2px"></span></div>' +
+          "</div>" +
+          '<div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 26px;text-align:center;overflow:hidden">' +
+          '<div class="bob" style="position:absolute;left:-40px;top:24px;opacity:.9">' +
+          puff("var(--lime)", 150) +
+          "</div>" +
+          '<div class="bob2" style="position:absolute;right:-30px;bottom:20px">' +
+          flower("var(--lav)", 120) +
+          "</div>" +
+          '<span class="dot pulse" style="width:12px;height:12px;background:var(--pink);left:22px;top:70px"></span>' +
+          '<span class="pill pop" style="position:relative"><span class="wiggle">' +
+          aster(11, 18) +
+          "</span> ready to play</span>" +
+          '<h1 class="tight" style="position:relative;font-size:38px;font-weight:800;line-height:1;margin-top:16px">Join the<br><span class="serif" style="font-size:40px;font-weight:600">treasure hunt.</span></h1>' +
+          '<div class="card shadow" style="position:relative;margin-top:24px;padding:18px;border:1.5px solid var(--line)">' +
+          '<a href="#" data-act="enter"><img src="' +
+          qr(JOIN_URL + "?code=" + JOIN_CODE, 300) +
+          '" alt="Scan to enter Scavvy" style="width:210px;height:210px;border-radius:14px;background:#f3f3f3;cursor:pointer" /></a>' +
+          '<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%)"><span class="pill wiggle" style="background:var(--yellow);border-color:var(--ink)">1 scan · no app store</span></div>' +
+          "</div>" +
+          '<p class="muted w6" style="position:relative;margin-top:22px;font-size:14px">or open the link to enter</p>' +
+          '<a href="#" data-act="enter" class="pressable tada" style="position:relative;margin-top:8px;display:inline-flex;align-items:center;gap:10px">' +
+          '<span class="serif" style="font-size:21px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px">' +
+          JOIN_URL +
+          "</span>" +
+          '<span class="arrow bob" style="width:38px;height:38px;background:var(--green)">→</span></a>' +
+          "</div>";
+      }
+
+      /* ============================ APP NAV + SHELL ============================ */
+      function enterApp() {
+        document.getElementById("site").style.display = "none";
+        appRoot.style.display = "block";
+        window.scrollTo(0, 0);
+        S.appScreen = "home";
+        renderApp();
+      }
+      function leaveApp() {
+        clearTimers();
+        appRoot.style.display = "none";
+        document.getElementById("site").style.display = "block";
+        window.scrollTo(0, 0);
+      }
+      function appNav(right) {
+        return (
+          '<nav class="app-nav" aria-label="Game navigation">' +
+          '<div class="brand">' +
+          starMark(26) +
+          " Scavvy</div>" +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+          (right || "") +
+          '<button type="button" class="pill pressable" data-act="gallery" style="font-weight:700">🖼 Gallery</button>' +
+          '<button type="button" class="pill pressable" data-act="leave">← Exit</button></div>' +
+          "</nav>"
+        );
+      }
+      function renderApp() {
+        clearTimers();
+        window.scrollTo(0, 0);
+        if (S.appScreen === "home") return renderHome();
+        if (S.appScreen === "game") return renderGame();
+        if (S.appScreen === "finish") return renderFinishPage();
+      }
+
+      /* ---------- HOME / PROFILE ---------- */
+      function renderHome() {
+        if (!S.me.avatar) S.me.avatar = AVATARS[0];
+        var joined = [BOT_NAMES[0], BOT_NAMES[1]];
+
+        function paint() {
+          appview.innerHTML =
+            appNav(
+              '<span class="pill"><span class="dot pulse" style="position:static;width:7px;height:7px;background:var(--green)"></span> live in park</span>'
+            ) +
+            '<div class="app-wrap">' +
+            '<div style="display:flex;align-items:center;gap:10px"><span class="pill pop"><span class="wiggle">' +
+            aster(11, 18) +
+            "</span> welcome, hunter</span></div>" +
+            '<h1 class="h-page tight" style="margin-top:14px">Build your<br><span class="serif">player profile.</span></h1>' +
+            '<div style="margin-top:8px">' +
+            squiggle("var(--yellow)", 280) +
+            "</div>" +
+            '<p class="muted w6" style="max-width:440px;margin-top:4px">Pick a name, an avatar and your team colour — then start the hunt. Everyone in the park races the same ten missions.</p>' +
+            '<div class="grid2" style="margin-top:26px">' +
+            '<div class="panel pop">' +
+            '<label class="w8" for="nm" style="font-size:12px;letter-spacing:.5px">YOUR NAME</label>' +
+            '<input class="name" id="nm" name="nickname" autocomplete="nickname" maxlength="16" placeholder="e.g. Alex" value="' +
+            esc(S.me.name === "You" ? "" : S.me.name) +
+            '" style="margin-top:8px" />' +
+            '<span class="w8" id="avatarLabel" style="font-size:12px;letter-spacing:.5px;display:block;margin-top:22px">PICK YOUR AVATAR</span>' +
+            '<div class="avgrid" role="group" aria-labelledby="avatarLabel" style="margin-top:10px">' +
+            AVATARS.map(function (a) {
+              var on = a === S.me.avatar;
+              return (
+                '<button type="button" data-av="' +
+                a +
+                '" class="avbtn pressable" aria-label="Avatar ' +
+                a +
+                '" aria-pressed="' +
+                (on ? "true" : "false") +
+                '" style="' +
+                (on ? "border:1.5px solid var(--ink);background:" + S.me.color : "") +
+                '">' +
+                '<span aria-hidden="true">' +
+                a +
+                "</span></button>"
+              );
+            }).join("") +
+            "</div>" +
+            '<span class="w8" id="colorLabel" style="font-size:12px;letter-spacing:.5px;display:block;margin-top:22px">TEAM COLOUR</span>' +
+            '<div class="colorchips" role="group" aria-labelledby="colorLabel" style="margin-top:10px">' +
+            TEAM_COLORS.map(function (c) {
+              var on = c.v === S.me.color;
+              return (
+                '<button type="button" data-color="' +
+                c.v +
+                '" class="chip pressable" aria-label="' +
+                esc(c.n) +
+                ' team" aria-pressed="' +
+                (on ? "true" : "false") +
+                '" style="background:' +
+                c.v +
+                ";" +
+                (on ? "outline:3px solid var(--ink);outline-offset:2px" : "") +
+                '"></button>'
+              );
+            }).join("") +
+            "</div>" +
+            '<button class="btn-ink pressable full" data-act="startgame" style="margin-top:26px;width:100%">Start the hunt <span style="font-size:19px">🏁</span></button>' +
+            "</div>" +
+            "<div>" +
+            '<div class="panel pop" style="background:' +
+            S.me.color +
+            ';border-color:var(--ink);text-align:center">' +
+            '<p class="w7" style="font-size:12px;letter-spacing:1px">YOUR PLAYER CARD</p>' +
+            '<div class="floaty" style="font-size:66px;margin-top:6px" id="prevAv">' +
+            S.me.avatar +
+            "</div>" +
+            '<div class="w8" style="font-size:26px" id="prevName">' +
+            esc(S.me.name || "You") +
+            "</div>" +
+            '<div class="pill" style="margin-top:10px;background:#fff">🏆 0 pts · rank —</div>' +
+            "</div>" +
+            '<div class="panel" style="margin-top:16px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between"><span class="w8" style="font-size:12px;letter-spacing:.5px">PLAYERS IN THE PARK</span>' +
+            '<span class="pill" style="background:var(--green-s)">' +
+            (joined.length + 1) +
+            " here</span></div>" +
+            '<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">' +
+            '<div style="display:flex;align-items:center;gap:11px;background:var(--lime-s);border-radius:14px;padding:10px 12px">' +
+            '<span style="font-size:24px" id="prevAv2">' +
+            S.me.avatar +
+            '</span><span class="w7" id="prevName2">' +
+            esc(S.me.name || "You") +
+            "</span>" +
+            '<span class="pill" style="margin-left:auto;background:var(--ink);color:#fff;border-color:var(--ink)">you</span></div>' +
+            joined
+              .map(function (b) {
+                return (
+                  '<div class="slideup" style="display:flex;align-items:center;gap:11px;padding:2px 12px">' +
+                  '<span style="font-size:24px">' +
+                  b.a +
+                  '</span><span class="w6">' +
+                  b.n +
+                  "</span>" +
+                  '<span class="w6" style="margin-left:auto;font-size:13px;color:var(--muted)">ready ✓</span></div>'
+                );
+              })
+              .join("") +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>";
+
+          var inp = document.getElementById("nm");
+          inp.addEventListener("input", function () {
+            S.me.name = inp.value;
+            var v = inp.value || "You";
+            document.getElementById("prevName").textContent = v;
+            document.getElementById("prevName2").textContent = v;
+          });
+        }
+        paint();
+        timers.push(
+          setInterval(function () {
+            if (joined.length < 4) {
+              joined.push(BOT_NAMES[joined.length]);
+              paint();
+            }
+          }, 1600)
+        );
+      }
+
+      /* ---------- GAME ---------- */
+      function renderGame() {
+        G = {
+          tasks: sample(TASK_POOL, 10).map(function (t, i) {
+            return Object.assign({}, t, { id: i, done: false });
+          }),
+          seconds: 0,
+          uploading: null,
+          toast: null,
+          regroupBy: null,
+          players: [
+            { id: "me", name: S.me.name, avatar: S.me.avatar, score: 0, done: 0, isMe: true },
+          ].concat(
+            BOT_NAMES.map(function (b, i) {
+              return { id: "b" + i, name: b.n, avatar: b.a, score: 0, done: 0, isMe: false };
+            })
+          ),
+        };
+        paintGame();
+        timers.push(
+          setInterval(function () {
+            G.seconds++;
+            updateClock();
+          }, 1000)
+        );
+        timers.push(
+          setInterval(function () {
+            if (G.regroupBy) return;
+            var announce = null;
+            G.players.forEach(function (p) {
+              if (p.isMe || p.done >= 10) return;
+              if (Math.random() < 0.4) {
+                p.done++;
+                p.score += 60 + Math.floor(Math.random() * 100);
+                if (p.done >= 10 && !announce) announce = p.name;
+              }
+            });
+            if (announce && !G.regroupBy) G.regroupBy = announce;
+            paintBoard();
+            if (G.regroupBy) paintGame();
+          }, 1900)
+        );
+      }
+      function myStats() {
+        var d = G.tasks.filter(function (t) {
+          return t.done;
+        });
+        return {
+          done: d.length,
+          score: d.reduce(function (s, t) {
+            return s + t.p;
+          }, 0),
+        };
+      }
+      function syncMe() {
+        var m = myStats();
+        G.players.forEach(function (p) {
+          if (p.isMe) {
+            p.score = m.score;
+            p.done = m.done;
+          }
+        });
+        return m;
+      }
+      function updateClock() {
+        var el = document.getElementById("clock");
+        if (!el) return;
+        el.textContent =
+          String(Math.floor(G.seconds / 60)).padStart(2, "0") +
+          ":" +
+          String(G.seconds % 60).padStart(2, "0");
+      }
+
+      function paintGame() {
+        var m = syncMe();
+        var mm = String(Math.floor(G.seconds / 60)).padStart(2, "0"),
+          ss = String(G.seconds % 60).padStart(2, "0");
+        appview.innerHTML =
+          appNav(
+            '<span class="pill" style="font-weight:700">⏱ <span id="clock">' +
+              mm +
+              ":" +
+              ss +
+              "</span></span>"
+          ) +
+          '<div class="app-wrap">' +
+          '<div class="panel pop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:' +
+          S.me.color +
+          ';border-color:var(--ink)">' +
+          '<span class="wiggle" style="font-size:40px">' +
+          S.me.avatar +
+          "</span>" +
+          '<div style="min-width:120px"><div class="w8" style="font-size:22px;line-height:1">' +
+          esc(S.me.name) +
+          "</div>" +
+          '<div class="w6" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:2px"><span class="dot pulse" style="position:static;width:7px;height:7px;background:var(--ink)"></span> hunting live</div></div>' +
+          '<div style="flex:1;min-width:180px"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-bottom:5px"><span>Progress</span><span>' +
+          m.done +
+          "/10</span></div>" +
+          '<div role="progressbar" aria-label="Missions completed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' +
+          m.done +
+          '" style="height:14px;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff">' +
+          '<div style="height:100%;background:var(--ink);width:' +
+          m.done * 10 +
+          '%;transition:width .5s"></div></div></div>' +
+          '<div class="pill" style="background:#fff;font-weight:800;font-size:16px;padding:8px 16px">' +
+          m.score +
+          " pts</div>" +
+          "</div>" +
+          '<div class="grid2" style="margin-top:22px">' +
+          "<div>" +
+          '<h2 class="tight" style="font-size:26px;font-weight:800;margin-bottom:14px">Your ten <span class="serif" style="font-size:28px;font-weight:600">missions</span></h2>' +
+          '<div class="task-grid" id="taskGrid">' +
+          tasksHTML() +
+          "</div>" +
+          '<button class="btn-line pressable full" data-act="regen" style="margin-top:16px;border-style:dashed;width:100%">' +
+          aster(9, 16) +
+          " Generate 10 new tasks</button>" +
+          "</div>" +
+          '<div><div class="sticky-side"><div class="panel" id="boardPanel">' +
+          boardHTML() +
+          "</div></div></div>" +
+          "</div>" +
+          "</div>" +
+          (G.regroupBy ? regroupBanner() : "") +
+          (G.toast
+            ? '<div class="pop" id="toast" role="status" aria-live="polite" style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px;z-index:60;white-space:nowrap">' +
+              G.toast +
+              "</div>"
+            : "");
+      }
+      function paintBoard() {
+        var el = document.getElementById("boardPanel");
+        if (el) el.innerHTML = boardHTML();
+      }
+      function paintTasks() {
+        var el = document.getElementById("taskGrid");
+        if (el) el.innerHTML = tasksHTML();
+      }
+
+      function tasksHTML() {
+        return G.tasks
+          .map(function (t, idx) {
+            var up = G.uploading === t.id,
+              tone = CARD_TONES[idx % CARD_TONES.length];
+            return (
+              '<div class="tcard popin" style="animation-delay:' +
+              idx * 0.04 +
+              "s;" +
+              (t.done
+                ? "border-color:rgba(21,21,21,.14);background:#fff"
+                : "background:" + tone.bg) +
+              '">' +
+              '<div style="display:flex;gap:12px;align-items:flex-start">' +
+              '<div style="flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font-size:22px;background:#fff;border:1.5px solid ' +
+              (t.done ? "rgba(21,21,21,.14)" : "var(--ink)") +
+              '">' +
+              (t.done ? "✅" : t.e) +
+              "</div>" +
+              '<div style="min-width:0;flex:1">' +
+              '<div style="display:flex;align-items:flex-start;gap:8px">' +
+              '<h3 style="font-size:15px;font-weight:700;line-height:1.12;' +
+              (t.done ? "color:var(--muted)" : "") +
+              '">' +
+              t.t +
+              ' <span class="serif" style="font-weight:600;font-size:17px">' +
+              t.s +
+              (t.done ? " ✓" : "") +
+              "</span></h3>" +
+              '<span class="pill" style="margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;background:' +
+              (t.done ? "#fff" : tone.tag) +
+              '">+' +
+              t.p +
+              "</span></div>" +
+              '<p class="w5" style="font-size:13px;color:' +
+              (t.done ? "var(--muted)" : "#3a3a3a") +
+              ';margin-top:3px">' +
+              t.d +
+              "</p>" +
+              (t.done
+                ? t.img
+                  ? '<img src="' +
+                    t.img +
+                    '" alt="" style="margin-top:11px;width:100%;height:130px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(21,21,21,.16)"/>'
+                  : '<div class="w6" style="margin-top:10px;font-size:12px;color:var(--muted)">✓ captured</div>'
+                : '<label class="pressable btn-line full" style="margin-top:11px;padding:9px;font-size:14px;width:100%;cursor:pointer;' +
+                  (up ? "opacity:.6" : "") +
+                  '">' +
+                  (up
+                    ? '<span class="spinner"></span> Uploading…'
+                    : '📷 Upload photo <span style="font-size:15px">↗</span>') +
+                  '<input type="file" accept="image/*" capture="environment" data-cap="' +
+                  t.id +
+                  '" ' +
+                  (up ? "disabled" : "") +
+                  ' style="display:none" /></label>') +
+              "</div>" +
+              "</div></div>"
+            );
+          })
+          .join("");
+      }
+      function boardHTML() {
+        var ranked = G.players.slice().sort(function (a, b) {
+          return b.score - a.score || b.done - a.done;
+        });
+        return (
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">' +
+          '<h3 class="tight" style="font-size:22px;font-weight:800">Live <span class="serif" style="font-size:24px;font-weight:600">board</span></h3>' +
+          '<span class="pill"><span class="dot pulse" style="position:static;width:7px;height:7px;background:var(--green)"></span> live</span></div>' +
+          ranked
+            .map(function (p, i) {
+              return (
+                '<div class="lb-row" style="' +
+                (p.isMe ? "border-color:var(--ink);background:var(--lime)" : "") +
+                '">' +
+                '<div style="width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:14px;border:1.5px solid var(--ink);background:' +
+                (i === 0 ? "var(--yellow)" : "#fff") +
+                '">' +
+                (i === 0 ? "👑" : i + 1) +
+                "</div>" +
+                '<span style="font-size:24px">' +
+                p.avatar +
+                "</span>" +
+                '<div style="min-width:0;flex:1"><div class="w7" style="font-size:15px">' +
+                esc(p.name) +
+                (p.isMe ? " (you)" : "") +
+                "</div>" +
+                '<div class="w5" style="font-size:12px;color:var(--muted)">' +
+                p.done +
+                "/10 tasks</div></div>" +
+                '<div class="w8" style="font-size:19px">' +
+                p.score +
+                "</div>" +
+                "</div>"
+              );
+            })
+            .join("")
+        );
+      }
+      function regroupBanner() {
+        return (
+          '<div class="slideup" role="alert" aria-live="assertive" style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--ink);color:#fff;padding:18px 22px">' +
+          '<div style="max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
+          '<span style="font-size:30px">📣</span>' +
+          '<div style="flex:1;min-width:200px"><div class="w8" style="font-size:18px">' +
+          esc(G.regroupBy) +
+          " finished first — regroup!</div>" +
+          '<p class="w5" style="font-size:13px;color:rgba(255,255,255,.72)">Everyone head back to Bethesda Fountain gate. Race over — bragging begins.</p></div>' +
+          '<button class="pressable" data-act="finish-lost" style="background:var(--yellow);color:var(--ink);font-weight:800;padding:13px 22px;border-radius:14px">Head back to base →</button>' +
+          "</div></div>"
+        );
+      }
+      function showToast(msg) {
+        G.toast = msg;
+        paintGame();
+        setTimeout(function () {
+          if (G) {
+            G.toast = null;
+            var t = document.getElementById("toast");
+            if (t) t.remove();
+          }
+        }, 1600);
+      }
+
+      /* ---------- FINISH ---------- */
+      function renderFinishPage() {
+        var r = S.result,
+          won = !r.lostTo;
+        var ranked = r.players.slice().sort(function (a, b) {
+          return b.score - a.score || b.done - a.done;
+        });
+        var myRank =
+          ranked.findIndex(function (p) {
+            return p.isMe;
+          }) + 1;
+        var mm = Math.floor(r.seconds / 60),
+          ss = String(r.seconds % 60).padStart(2, "0");
+        appview.innerHTML =
+          appNav("") +
+          '<div style="position:relative;overflow:hidden"><canvas id="confetti" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>' +
+          '<div class="app-wrap" style="position:relative;z-index:10;text-align:center;max-width:640px">' +
+          '<div class="floaty" style="font-size:80px;margin-top:10px">' +
+          (won ? "🏆" : "🎽") +
+          "</div>" +
+          '<h1 class="h-page tight" style="margin-top:10px">' +
+          (won ? "You won" : "Race over") +
+          '<br><span class="serif">' +
+          (won ? "the hunt!" : "— regroup!") +
+          "</span></h1>" +
+          '<p class="w6" style="max-width:420px;margin:12px auto 0;color:#3a3a3a">' +
+          (won
+            ? "First one back to base. The others are on their way — the trophy is yours."
+            : esc(r.lostTo) + " beat you back to base. Run it again and reclaim the crown!") +
+          "</p>" +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;max-width:420px;margin:24px auto 0">' +
+          stat("Rank", "#" + myRank, "var(--green-s)") +
+          stat("Score", r.score, "var(--lav-s)") +
+          stat("Time", mm + ":" + ss, "var(--lime-s)") +
+          "</div>" +
+          '<div class="panel" style="max-width:420px;margin:18px auto 0;text-align:left">' +
+          '<div class="w8" style="font-size:13px;letter-spacing:.5px;margin-bottom:6px">PODIUM</div>' +
+          ranked
+            .slice(0, 3)
+            .map(function (p, i) {
+              return (
+                '<div class="w6" style="display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px">' +
+                '<span style="font-size:20px">' +
+                ["🥇", "🥈", "🥉"][i] +
+                '</span><span style="font-size:24px">' +
+                p.avatar +
+                "</span>" +
+                "<span" +
+                (p.isMe ? ' class="w8"' : "") +
+                ">" +
+                esc(p.name) +
+                (p.isMe ? " (you)" : "") +
+                "</span>" +
+                '<span class="w8" style="margin-left:auto">' +
+                p.score +
+                "</span></div>"
+              );
+            })
+            .join("") +
+          "</div>" +
+          '<div style="max-width:520px;margin:24px auto 0;text-align:left">' +
+          '<h2 class="tight" style="font-size:24px;font-weight:800;margin-bottom:6px">The <span class="serif" style="font-size:26px;font-weight:600">photo wall</span></h2>' +
+          '<p class="muted w6" style="font-size:13px;margin-bottom:14px">' +
+          (SB_ON ? "Everyone\u2019s shots from this hunt \u00b7 auto-refresh 30s" : "Your shots from this hunt") +
+          '</p>' +
+          '<div id="finishGal">' + galleryCardsHTML(CAPTURES) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px">' +
+          '<button class="btn-ink pressable" data-act="again">Play again <span style="font-size:18px">🔁</span></button>' +
+          '<button class="btn-line pressable" data-act="leave">Back to site</button>' +
+          "</div>" +
+          "</div></div>";
+        paintFinishGallery();
+        if (won) confetti();
+      }
+      function stat(l, v, bg) {
+        return (
+          '<div style="border:1.5px solid var(--ink);border-radius:18px;padding:16px 0;background:' +
+          bg +
+          '">' +
+          '<div class="w8" style="font-size:26px">' +
+          v +
+          '</div><div class="w7" style="font-size:12px;color:#3a3a3a">' +
+          l +
+          "</div></div>"
+        );
+      }
+      function confetti() {
+        var c = document.getElementById("confetti");
+        if (!c) return;
+        c.width = c.offsetWidth;
+        c.height = Math.max(c.offsetHeight, window.innerHeight);
+        var ctx = c.getContext("2d");
+        var cols = ["#2FD16A", "#C7BAF6", "#CBF285", "#F9A6CB", "#FBE04A", "#151515"];
+        var parts = [];
+        for (var i = 0; i < 160; i++)
+          parts.push({
+            x: Math.random() * c.width,
+            y: -20 - Math.random() * c.height,
+            r: 5 + Math.random() * 7,
+            c: cols[i % cols.length],
+            vy: 2 + Math.random() * 4,
+            vx: -1.5 + Math.random() * 3,
+            rot: Math.random() * 6,
+            vr: -0.2 + Math.random() * 0.4,
+          });
+        var t = 0;
+        (function draw() {
+          ctx.clearRect(0, 0, c.width, c.height);
+          parts.forEach(function (p) {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6);
+            ctx.restore();
+          });
+          if (++t < 260) requestAnimationFrame(draw);
+        })();
+      }
+
+      /* ============================ EVENTS ============================ */
+      document.addEventListener("click", function (ev) {
+        var el = ev.target.closest("[data-act],[data-done],[data-tab],[data-av],[data-color]");
+        if (!el) return;
+        if (el.tagName === "A") ev.preventDefault();
+
+        if (el.dataset.av) {
+          S.me.avatar = el.dataset.av;
+          renderHome();
+          return;
+        }
+        if (el.dataset.color) {
+          S.me.color = el.dataset.color;
+          renderHome();
+          return;
+        }
+
+        if (el.dataset.done != null) {
+          var id = +el.dataset.done,
+            task = G.tasks.filter(function (t) {
+              return t.id === id;
+            })[0];
+          if (!task || task.done || G.uploading != null) return;
+          G.uploading = id;
+          paintGame();
+          setTimeout(function () {
+            G.uploading = null;
+            task.done = true;
+            var m = myStats();
+            if (m.done >= 10) {
+              paintGame();
+              setTimeout(function () {
+                S.result = { score: m.score, seconds: G.seconds, players: G.players.slice() };
+                S.appScreen = "finish";
+                renderApp();
+              }, 650);
+            } else showToast("📸 +" + task.p + " pts! Nice shot.");
+          }, 900);
+          return;
+        }
+
+        var act = el.dataset.act;
+        if (act === "enter") enterApp();
+        else if (act === "startgame") {
+          if (!S.me.name) S.me.name = "You";
+          S.appScreen = "game";
+          renderApp();
+        } else if (act === "regen") {
+          G.tasks = sample(TASK_POOL, 10).map(function (t, i) {
+            return Object.assign({}, t, { id: i, done: false });
+          });
+          showToast("✨ Fresh tasks incoming!");
+        } else if (act === "finish-lost") {
+          var mm = syncMe();
+          S.result = {
+            score: mm.score,
+            seconds: G.seconds,
+            players: G.players.slice(),
+            lostTo: G.regroupBy,
+          };
+          S.appScreen = "finish";
+          renderApp();
+        } else if (act === "again") {
+          S.appScreen = "home";
+          renderApp();
+        } else if (act === "gallery") openGallery();
+        else if (act === "gallery-close") closeGallery();
+        else if (act === "leave") leaveApp();
+      });
+
+      /* ---- real photo capture (camera / file picker) ---- */
+      document.addEventListener("change", function (ev) {
+        var input = ev.target.closest("[data-cap]");
+        if (!input || !input.files || !input.files[0]) return;
+        var id = +input.dataset.cap;
+        var task =
+          G &&
+          G.tasks.filter(function (t) {
+            return t.id === id;
+          })[0];
+        if (!task || task.done || G.uploading != null) return;
+        var file = input.files[0];
+        G.uploading = id;
+        paintGame();
+        var reader = new FileReader();
+        reader.onload = function () {
+          var dataUrl = reader.result;
+          var cap = {
+            id: "loc-" + Date.now() + "-" + id,
+            player: S.me.name || "You",
+            avatar: S.me.avatar,
+            task: task.t + " " + task.s,
+            points: task.p,
+            image: dataUrl,
+            time: Date.now(),
+          };
+          CAPTURES.unshift(cap);
+          task.img = dataUrl;
+          // push to Supabase in the background (if configured); swap in the hosted URL when it returns
+          sbUploadCapture(file, cap).then(function (url) {
+            if (url) {
+              cap.image = url;
+            }
+          });
+          G.uploading = null;
+          task.done = true;
+          var m = myStats();
+          if (m.done >= 10) {
+            paintGame();
+            setTimeout(function () {
+              S.result = { score: m.score, seconds: G.seconds, players: G.players.slice() };
+              S.appScreen = "finish";
+              renderApp();
+            }, 650);
+          } else {
+            showToast("📸 +" + task.p + " pts! Added to the gallery.");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* ============================ GALLERY OVERLAY ============================ */
+      var galleryEl = document.getElementById("galleryOverlay");
+      function galleryCardsHTML(items) {
+        if (!items.length) {
+          return (
+            '<div class="panel" style="text-align:center;padding:40px 20px">' +
+            '<div style="font-size:52px">🖼️</div>' +
+            '<h3 class="tight" style="font-size:22px;font-weight:800;margin-top:8px">No photos yet</h3>' +
+            '<p class="muted w6" style="margin-top:4px">Snap a mission photo and it lands here for everyone to see.</p></div>'
+          );
+        }
+        return (
+          '<div style="columns:2;column-gap:14px">' +
+          items
+            .map(function (c, i) {
+              return (
+                '<div class="popin" style="animation-delay:' +
+                i * 0.03 +
+                's;break-inside:avoid;margin-bottom:14px;border:1.5px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff">' +
+                '<img src="' +
+                c.image +
+                '" alt="" style="width:100%;display:block" loading="lazy"/>' +
+                '<div style="padding:11px 13px">' +
+                '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">' +
+                (c.avatar || "📸") +
+                "</span>" +
+                '<span class="w7" style="font-size:14px">' +
+                esc(c.player || "Player") +
+                "</span>" +
+                '<span class="pill" style="margin-left:auto;font-size:11px;font-weight:800;background:var(--lime)">+' +
+                (c.points || 0) +
+                "</span></div>" +
+                '<div class="serif" style="font-size:15px;font-weight:600;margin-top:5px">' +
+                esc(c.task || "") +
+                "</div>" +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+      function galleryShell(inner, count) {
+        return (
+          '<div style="position:fixed;inset:0;z-index:90;background:var(--page);overflow-y:auto">' +
+          '<div class="app-nav"><div class="brand">🖼 <span class="tight">Community gallery</span></div>' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+          '<span class="pill" id="galCount">' +
+          count +
+          " photo" +
+          (count === 1 ? "" : "s") +
+          "</span>" +
+          '<span class="pill" style="background:' +
+          (SB_ON ? "var(--green-s)" : "var(--yellow)") +
+          '">' +
+          (SB_ON ? "☁ live · auto-refresh 30s" : "local only") +
+          "</span>" +
+          '<button class="pill pressable" data-act="gallery-close">✕ Close</button></div></div>' +
+          '<div class="app-wrap" style="max-width:760px">' +
+          '<h1 class="h-page tight">Every shot from<br><span class="serif">the park.</span></h1>' +
+          '<p class="muted w6" style="margin-top:8px">' +
+          (SB_ON
+            ? "Live from Supabase — everyone's photos, newest first."
+            : "Showing photos from this device. Add your Supabase keys in supabase-config.js to share the wall with every player.") +
+          '</p><div style="margin-top:22px" id="galGrid">' +
+          inner +
+          "</div></div></div>"
+        );
+      }
+      // merge everyone's remote captures with local-only ones, newest first
+      function mergedCaptures(remote) {
+        var seen = {}, merged = [];
+        (remote || []).concat(CAPTURES).forEach(function (c) {
+          var key = c.id || c.image;
+          if (seen[key]) return;
+          seen[key] = 1;
+          merged.push(c);
+        });
+        merged.sort(function (a, b) { return b.time - a.time; });
+        return merged;
+      }
+      function refreshGallery() {
+        if (!SB_ON) return;
+        sbFetchGallery().then(function (remote) {
+          var merged = mergedCaptures(remote);
+          var grid = document.getElementById("galGrid");
+          if (grid) grid.innerHTML = galleryCardsHTML(merged);
+          var cnt = document.getElementById("galCount");
+          if (cnt) cnt.textContent = merged.length + " photo" + (merged.length === 1 ? "" : "s");
+        });
+      }
+      function openGallery() {
+        galleryEl.style.display = "block";
+        galleryEl.innerHTML = galleryShell(galleryCardsHTML(CAPTURES), CAPTURES.length);
+        refreshGallery();
+        if (galleryEl._timer) clearInterval(galleryEl._timer);
+        if (SB_ON) galleryEl._timer = setInterval(refreshGallery, 30000); // auto-refresh every 30s
+      }
+      function closeGallery() {
+        if (galleryEl._timer) { clearInterval(galleryEl._timer); galleryEl._timer = null; }
+        galleryEl.style.display = "none";
+        galleryEl.innerHTML = "";
+      }
+      // photo wall shown on the finish screen (also refreshes every 30s while shown)
+      function paintFinishGallery() {
+        var el = document.getElementById("finishGal");
+        if (el) el.innerHTML = galleryCardsHTML(mergedCaptures([]));
+        if (!SB_ON) return;
+        var doFetch = function () {
+          sbFetchGallery().then(function (remote) {
+            var g = document.getElementById("finishGal");
+            if (g) g.innerHTML = galleryCardsHTML(mergedCaptures(remote));
+          });
+        };
+        doFetch();
+        timers.push(setInterval(doFetch, 30000));
+      }
+
+      /* ============================ INIT ============================ */
+      (function decorate() {
+        var set = function (id, html) {
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = html;
+        };
+        set("brandstar", starMark(26));
+        set("aster", aster(20, 38));
+        set("squig", squiggle("var(--yellow)", 300));
+        set("badge", badge());
+        set("puff1", puff("var(--yellow)", 140));
+        set("flow1", flower("var(--lime)", 92));
+        set("flow2", flower("var(--lav)", 92));
+      })();
+      renderPhoneLanding();
+    </script>
+  </body>
+</html>
